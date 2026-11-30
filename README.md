@@ -1,5 +1,7 @@
 # StayEase - Hotel Management & Booking Platform
 
+![Demo](docs/demo.gif)
+
 StayEase is a production-ready full-stack hospitality SaaS built with Next.js 15, Firebase, Tailwind, and TypeScript.  
 It includes modern hotel browsing, booking workflows, user/admin dashboards, analytics, and AI-ready recommendation helpers.
 
