@@ -5,13 +5,29 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Admins have a custom claim set with the Firebase Admin SDK.
     function isAdmin() {
       return isSignedIn() && request.auth.token.role == 'admin';
     }
 
+    function ownsExisting() {
+      return isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    function ownsNew() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
     match /users/{userId} {
-      allow read, update: if isSignedIn() && request.auth.uid == userId;
-      allow create: if isSignedIn();
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId
+        && request.resource.data.role == 'guest';
+      allow update: if isAdmin()
+        || (isSignedIn() && request.auth.uid == userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
     }
 
     match /rooms/{roomId} {
@@ -19,21 +35,25 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Guests see and cancel their own bookings. Everything else is for admins.
     match /bookings/{bookingId} {
-      allow create, read: if isSignedIn();
-      allow update: if isSignedIn() || isAdmin();
+      allow read: if ownsExisting() || isAdmin();
+      allow create: if ownsNew() && request.resource.data.status == 'pending';
+      allow update: if isAdmin()
+        || (ownsExisting() && changesOnly(['status']) && request.resource.data.status == 'cancelled');
       allow delete: if isAdmin();
     }
 
     match /reviews/{reviewId} {
-      allow create: if isSignedIn();
       allow read: if true;
+      allow create: if ownsNew() && request.resource.data.approved == false;
       allow update, delete: if isAdmin();
     }
 
+    // Payments are written by a server with the Admin SDK, which skips these rules.
     match /payments/{paymentId} {
-      allow read, create: if isSignedIn();
-      allow update, delete: if isAdmin();
+      allow read: if ownsExisting() || isAdmin();
+      allow write: if isAdmin();
     }
 
     match /amenities/{amenityId} {
@@ -42,8 +62,8 @@ service cloud.firestore {
     }
 
     match /notifications/{notificationId} {
-      allow read, create: if isSignedIn();
-      allow update, delete: if isAdmin();
+      allow read: if ownsExisting() || isAdmin();
+      allow write: if isAdmin();
     }
   }
 }
