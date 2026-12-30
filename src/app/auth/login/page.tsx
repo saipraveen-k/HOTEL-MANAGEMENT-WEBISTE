@@ -1,45 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Input } from "@/components/ui/input";
+import { AuthForm } from "@/components/auth-form";
 import { Button } from "@/components/ui/button";
+import { signIn, signInWithGoogle } from "@/lib/auth";
 
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6)
+const schema = z.object({
+  email: z.email("Enter your email address"),
+  password: z.string().min(1, "Enter your password")
 });
 
-type LoginInput = z.infer<typeof loginSchema>;
-
 export default function LoginPage() {
-  const form = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" }
-  });
-
-  const onSubmit = (data: LoginInput) => {
-    console.log("Login payload", data);
-  };
+  const router = useRouter();
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-4">
-      <h1 className="text-3xl font-semibold">Welcome back</h1>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="glass space-y-3 rounded-2xl p-5">
-        <Input placeholder="Email" {...form.register("email")} />
-        <Input placeholder="Password" type="password" {...form.register("password")} />
-        <Button className="w-full" type="submit">
-          Login
-        </Button>
-        <Button className="w-full" variant="outline" type="button">
-          Continue with Google
-        </Button>
-      </form>
-      <div className="text-sm text-white/80">
+    <>
+      <AuthForm
+        title="Welcome back"
+        schema={schema}
+        fields={[
+          { name: "email", label: "Email", type: "email", autoComplete: "email" },
+          { name: "password", label: "Password", type: "password", autoComplete: "current-password" }
+        ]}
+        submitLabel="Login"
+        onSubmit={async ({ email, password }) => {
+          await signIn(email, password);
+          router.push("/dashboard");
+        }}
+      >
+        {(run, busy) => (
+          <Button
+            className="w-full"
+            variant="outline"
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                await signInWithGoogle();
+                router.push("/dashboard");
+              })
+            }
+          >
+            Continue with Google
+          </Button>
+        )}
+      </AuthForm>
+      <div className="mx-auto mt-4 w-full max-w-md text-sm text-white/80">
         <Link href="/auth/forgot-password">Forgot password?</Link> | <Link href="/auth/register">Create account</Link>
       </div>
-    </div>
+    </>
   );
 }
