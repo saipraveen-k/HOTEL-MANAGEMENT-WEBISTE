@@ -23,7 +23,7 @@ It includes modern hotel browsing, booking workflows, user/admin dashboards, ana
 ### User Side
 
 - Premium landing page (hero, featured rooms, destinations)
-- Email/password + Google auth flow scaffolding
+- Email/password and Google sign-in, with the session checked on the server
 - Room browsing and filters (price/capacity/search)
 - Room details with amenities and review support points
 - Booking summary and price calculation
@@ -97,7 +97,7 @@ firestore.rules
 - Create Firestore DB (production mode recommended)
 - Upload security rules from `firestore.rules`
 - Enable Firebase Storage for room images and invoices
-- Add custom claims (`role: "admin"`) for admin users
+- Add the custom claim `role: "admin"` to admin users with the Firebase Admin SDK. Only this claim opens `/admin`; they need to sign in again after you add it
 
 ## Deployment (Vercel)
 

@@ -1,12 +1,24 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
+import { signOutUser, watchUser } from "@/lib/auth";
 
 export function Navbar() {
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => watchUser((user) => setSignedIn(Boolean(user))), []);
+
+  const signOut = async () => {
+    await signOutUser();
+    router.push("/");
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-black/30 backdrop-blur-md">
@@ -23,9 +35,13 @@ export function Navbar() {
           <Button variant="outline" size="default" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </Button>
-          <Button asChild>
-            <Link href="/auth/login">Login</Link>
-          </Button>
+          {signedIn ? (
+            <Button onClick={signOut}>Sign out</Button>
+          ) : (
+            <Button asChild>
+              <Link href="/auth/login">Login</Link>
+            </Button>
+          )}
         </div>
       </div>
     </header>

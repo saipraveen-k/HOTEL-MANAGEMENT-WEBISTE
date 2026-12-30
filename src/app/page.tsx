@@ -62,7 +62,7 @@ export default function HomePage() {
 
       <section className="glass rounded-3xl p-6">
         <h2 className="text-2xl font-semibold">Customer Testimonials</h2>
-        <p className="mt-3 text-white/80">"StayEase made our family vacation booking effortless and transparent." - Priya S.</p>
+        <p className="mt-3 text-white/80">&ldquo;StayEase made our family vacation booking effortless and transparent.&rdquo; - Priya S.</p>
       </section>
 
       <section className="glass rounded-3xl p-6">
